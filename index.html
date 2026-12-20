@@ -149,12 +149,15 @@
     // ------------------------------------------------------------------
     // Haptics settings
     // ------------------------------------------------------------------
-    // We sample the active pattern every UPDATE_MS and send a short pulse.
-    // Each pulse lasts a little longer than the update interval so there are
-    // no gaps, and a new pulse simply replaces the previous one. Because every
-    // pulse is short, releasing the button stops the buzz almost instantly.
-    const UPDATE_MS = 25;
-    const PULSE_MS = 45;
+    // The Quest motor needs a moment to spin up, so very short pulses that are
+    // constantly replaced never reach full strength. Instead we send LONGER
+    // pulses and only replace one when (a) it is about to run out, or (b) the
+    // pattern's amplitude has changed noticeably. Rests and releasing the
+    // button send an explicit stop so the buzz still cuts off quickly.
+    const UPDATE_MS = 25;         // how often the pattern is sampled
+    const PULSE_MS = 160;         // length of each pulse we send
+    const REFRESH_MARGIN_MS = 50; // re-send this long before the pulse ends
+    const CHANGE_THRESHOLD = 0.06;// amplitude change that triggers a re-send
     const MIN_AMPLITUDE = 0.02;
 
     // ------------------------------------------------------------------
@@ -209,6 +212,8 @@
     let buzzing = false;
     let buzzStart = 0;
     let lastSend = 0;
+    let lastAmp = 0;            // amplitude of the pulse currently playing
+    let pulseEnd = 0;           // when that pulse runs out (frame time, ms)
     let lastStatus = "";
     const wasPressed = new WeakMap(); // inputSource -> last pressed state (edge detection)
 
@@ -289,11 +294,11 @@
       return isToggle ? latched : anyHeld;
     }
 
-    function vibrate(gamepad, amplitude) {
+    function vibrate(gamepad, amplitude, ms) {
       // Quest Browser exposes haptics on the XR gamepad as hapticActuators[0].pulse(value, ms).
       const actuator = gamepad.hapticActuators && gamepad.hapticActuators[0];
       if (actuator && typeof actuator.pulse === "function") {
-        Promise.resolve(actuator.pulse(amplitude, PULSE_MS)).catch(() => {});
+        Promise.resolve(actuator.pulse(amplitude, ms)).catch(() => {});
         return;
       }
       // Fallback for browsers that only implement the newer Gamepad vibrationActuator API.
@@ -301,11 +306,28 @@
       if (va && typeof va.playEffect === "function") {
         va.playEffect("dual-rumble", {
           startDelay: 0,
-          duration: PULSE_MS,
+          duration: ms,
           weakMagnitude: amplitude,
           strongMagnitude: amplitude
         }).catch(() => {});
       }
+    }
+
+    // Cut off any pulse that is still playing on every connected controller.
+    function stopHaptics() {
+      if (!session) return;
+      for (const source of session.inputSources) {
+        const gp = source.gamepad;
+        if (!gp) continue;
+        const va = gp.vibrationActuator;
+        if (va && typeof va.reset === "function") {
+          Promise.resolve(va.reset()).catch(() => {});
+        } else {
+          vibrate(gp, 0, 10);
+        }
+      }
+      lastAmp = 0;
+      pulseEnd = 0;
     }
 
     // ------------------------------------------------------------------
@@ -330,10 +352,13 @@
         if (buzzing) {
           buzzStart = now;
           lastSend = 0;
+          lastAmp = 0;
+          pulseEnd = 0;
         }
       }
 
       if (!buzzing) {
+        if (lastAmp > 0) stopHaptics();
         setStatus(sources.length ? idleStatus() : "No controllers detected — pick them up (hand tracking has no haptics).");
         return;
       }
@@ -349,9 +374,21 @@
 
       const pattern = PATTERNS[patternEl.value] || PATTERNS.steady;
       const amplitude = Math.min(1, Math.max(0, pattern(now - buzzStart) * Number(intensityEl.value)));
-      if (amplitude < MIN_AMPLITUDE) return; // rest in the pattern; the last pulse ends on its own
 
-      for (const source of sources) vibrate(source.gamepad, amplitude);
+      // Rest in the pattern: stop the long pulse that is still playing.
+      if (amplitude < MIN_AMPLITUDE) {
+        if (lastAmp > 0) stopHaptics();
+        return;
+      }
+
+      // Only send a new pulse if the amplitude moved or the current one is nearly over.
+      const changed = Math.abs(amplitude - lastAmp) > CHANGE_THRESHOLD;
+      const expiring = now > pulseEnd - REFRESH_MARGIN_MS;
+      if (!changed && !expiring) return;
+
+      for (const source of sources) vibrate(source.gamepad, amplitude, PULSE_MS);
+      lastAmp = amplitude;
+      pulseEnd = now + PULSE_MS;
     }
 
     // ------------------------------------------------------------------
@@ -385,6 +422,8 @@
       buzzing = false;
       latched = false;
       lastSend = 0;
+      lastAmp = 0;
+      pulseEnd = 0;
       toggleBtn.textContent = "Start Session";
       toggleBtn.classList.remove("active");
     }
