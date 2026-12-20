@@ -8,81 +8,17 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      height: 100%;
       background: transparent;
       font-family: system-ui, sans-serif;
       color: #f4f4f6;
     }
     #overlayRoot {
-      min-height: 100vh;
-      box-sizing: border-box;
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 1rem;
-      background: transparent;
-      transition: background 0.25s ease;
-    }
-    #overlayRoot.env-cinema {
-      background: radial-gradient(circle at 50% 25%, #1d1829 0%, #09090d 72%, #030305 100%);
-    }
-    #overlayRoot.env-midnight {
-      background: linear-gradient(180deg, #0b1528 0%, #101d35 48%, #070b14 100%);
-    }
-    #overlayRoot.env-warm {
-      background: radial-gradient(circle at 50% 20%, #2d1b16 0%, #140d0c 68%, #080505 100%);
-    }
-    #videoStage {
-      width: 100%;
-      max-width: 780px;
-      background: rgba(8, 8, 12, 0.9);
-      border: 1px solid #2c2c38;
-      border-radius: 12px;
-      padding: 0.65rem;
-      box-sizing: border-box;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
-    }
-    #videoStage.hidden {
-      display: none;
-    }
-    #videoPlayer {
-      width: 100%;
-      max-height: 52vh;
-      display: block;
-      border-radius: 8px;
-      background: #000;
-    }
-    #videoMeta {
-      margin-top: 0.45rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      font-size: 0.8rem;
-      color: #a1a1aa;
-    }
-    #clearVideoBtn {
-      width: auto;
-      margin: 0;
-      padding: 0.3rem 0.65rem;
-      font-size: 0.78rem;
-      background: #2c2c35;
-      color: #f4f4f6;
-      border: 1px solid #3c3c48;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    #card {
-      width: 100%;
       max-width: 420px;
-      padding: 1.35rem;
+      margin: 2rem auto;
+      padding: 1.5rem;
       background: rgba(18, 18, 22, 0.92);
       border-radius: 12px;
       border: 1px solid #2c2c35;
-      box-sizing: border-box;
     }
     .header {
       display: flex;
@@ -92,13 +28,13 @@
     }
     h2 {
       margin: 0;
-      font-size: 1.2rem;
+      font-size: 1.25rem;
     }
     #menuToggle {
       width: auto;
       margin: 0;
-      padding: 0.42rem 0.78rem;
-      font-size: 0.85rem;
+      padding: 0.45rem 0.8rem;
+      font-size: 0.875rem;
       background: #2c2c35;
       color: #f4f4f6;
       border: 1px solid #3c3c48;
@@ -111,72 +47,22 @@
     }
     label {
       display: block;
-      margin-top: 0.9rem;
+      margin-top: 1.1rem;
       font-weight: 600;
-      font-size: 0.92rem;
     }
-    select, input[type="range"], input[type="file"], button {
+    select, input[type="range"], button {
       width: 100%;
-      margin-top: 0.35rem;
-      padding: 0.55rem;
-      font-size: 0.95rem;
+      margin-top: 0.45rem;
+      padding: 0.65rem;
+      font-size: 1rem;
       border-radius: 8px;
       border: 1px solid #3c3c48;
       background: #1e1e26;
       color: #f4f4f6;
       box-sizing: border-box;
     }
-    input[type="file"] {
-      font-size: 0.84rem;
-      padding: 0.45rem;
-    }
-    .row2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.65rem;
-    }
-    .saveRow {
-      display: flex;
-      gap: 0.5rem;
-      margin-top: 0.9rem;
-      align-items: center;
-    }
-    .saveRow label {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      margin: 0;
-      font-size: 0.86rem;
-      font-weight: 500;
-      flex: 1;
-    }
-    .saveRow input[type="checkbox"] {
-      width: auto;
-      margin: 0;
-    }
-    #resetBtn {
-      width: auto;
-      margin: 0;
-      padding: 0.38rem 0.72rem;
-      font-size: 0.82rem;
-      background: #2c2c35;
-      cursor: pointer;
-    }
-    #keybindsBox {
-      margin-top: 0.9rem;
-      padding: 0.65rem 0.8rem;
-      background: rgba(30, 30, 38, 0.9);
-      border: 1px solid #2f2f3b;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      line-height: 1.45;
-      color: #d4d4d8;
-    }
-    #keybindsBox strong {
-      color: #f4f4f6;
-    }
     #toggle {
-      margin-top: 1.1rem;
+      margin-top: 1.5rem;
       background: #3b82f6;
       border: none;
       font-weight: 700;
@@ -186,15 +72,15 @@
       background: #ef4444;
     }
     #status {
-      margin-top: 0.7rem;
-      font-size: 0.86rem;
+      margin-top: 0.85rem;
+      font-size: 0.9rem;
       color: #a1a1aa;
     }
     #bottomText {
-      margin-top: 0.95rem;
-      padding-top: 0.7rem;
+      margin-top: 1.25rem;
+      padding-top: 0.85rem;
       border-top: 1px solid #2c2c35;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       color: #a1a1aa;
       text-align: center;
     }
@@ -202,310 +88,351 @@
 </head>
 <body>
   <div id="overlayRoot">
-    <div id="videoStage" class="hidden">
-      <video id="videoPlayer" controls playsinline></video>
-      <div id="videoMeta">
-        <span id="videoName">No video selected</span>
-        <button id="clearVideoBtn" type="button">Close Video</button>
-      </div>
+    <div class="header">
+      <h2>Controller Haptics</h2>
+      <button id="menuToggle" type="button" aria-expanded="true" aria-controls="menuPanel">Hide Menu</button>
     </div>
 
-    <div id="card">
-      <div class="header">
-        <h2>Controller Haptics</h2>
-        <button id="menuToggle" type="button" aria-expanded="true" aria-controls="menuPanel">Hide Menu</button>
-      </div>
+    <div id="menuPanel">
+      <label for="hand">Controller</label>
+      <select id="hand">
+        <option value="both">Both controllers</option>
+        <option value="left">Left only</option>
+        <option value="right">Right only</option>
+      </select>
 
-      <div id="menuPanel">
-        <div class="row2">
-          <div>
-            <label for="xrMode">View Mode</label>
-            <select id="xrMode">
-              <option value="ar">Passthrough (AR)</option>
-              <option value="vr">Normal VR</option>
-            </select>
-          </div>
-          <div>
-            <label for="environment">Environment</label>
-            <select id="environment">
-              <option value="none">Clear / Default</option>
-              <option value="cinema">Dark Cinema</option>
-              <option value="midnight">Midnight Horizon</option>
-              <option value="warm">Warm Lounge</option>
-            </select>
-          </div>
-        </div>
+      <label for="triggerMode">Trigger / Grip Mode</label>
+      <select id="triggerMode">
+        <option value="hold">Hold trigger or grip</option>
+        <option value="toggle">Toggle on / off per press</option>
+      </select>
 
-        <label for="videoFile">Local Video File</label>
-        <input id="videoFile" type="file" accept="video/*" />
+      <label for="intensity">Intensity: <span id="intensityVal">100%</span></label>
+      <input id="intensity" type="range" min="0" max="1" step="0.05" value="1" />
 
-        <label for="hand">Controller</label>
-        <select id="hand">
-          <option value="both">Both controllers</option>
-          <option value="left">Left only</option>
-          <option value="right">Right only</option>
-        </select>
+      <label for="pattern">Pattern</label>
+      <select id="pattern">
+        <option value="steady">Steady</option>
+        <option value="pulse">Pulse (on / off)</option>
+        <option value="wave">Wave (ramp up & down)</option>
+        <option value="double">Double-tap</option>
+        <option value="build">Slow build (gradual rise & drop)</option>
+        <option value="flutter">Flutter (rapid micro-ripples)</option>
+        <option value="surge">Surge & rest (long swell + pause)</option>
+        <option value="escalate">Escalating (accelerating tempo)</option>
+        <option value="heartbeat">Heartbeat (soft-strong cadence)</option>
+      </select>
 
-        <label for="triggerMode">Trigger / Grip Mode</label>
-        <select id="triggerMode">
-          <option value="hold">Hold trigger or grip</option>
-          <option value="toggle">Toggle on / off per press</option>
-        </select>
-
-        <label for="intensity">Intensity: <span id="intensityVal">100%</span></label>
-        <input id="intensity" type="range" min="0" max="1" step="0.05" value="1" />
-
-        <label for="speed">Speed: <span id="speedVal">1.0x</span></label>
-        <input id="speed" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
-
-        <label for="pattern">Pattern</label>
-        <select id="pattern">
-          <option value="steady">Steady</option>
-          <option value="pulse">Pulse (on / off)</option>
-          <option value="wave">Wave (ramp up & down)</option>
-          <option value="double">Double-tap</option>
-          <option value="build">Slow build (gradual rise & drop)</option>
-          <option value="flutter">Flutter (rapid micro-ripples)</option>
-          <option value="surge">Surge & rest (long swell + pause)</option>
-          <option value="escalate">Escalating (accelerating tempo)</option>
-          <option value="heartbeat">Heartbeat (soft-strong cadence)</option>
-        </select>
-
-        <div class="saveRow">
-          <label for="autoSave">
-            <input id="autoSave" type="checkbox" checked />
-            Save configuration automatically
-          </label>
-          <button id="resetBtn" type="button">Reset</button>
-        </div>
-
-        <div id="keybindsBox">
-          <strong>Controller Keybinds:</strong><br />
-          • <strong>Trigger / Grip:</strong> Hold or toggle buzz<br />
-          • <strong>Thumbstick Up / Down:</strong> Intensity +5% / -5%<br />
-          • <strong>A / X button:</strong> Cycle next pattern
-        </div>
-
-        <button id="toggle" type="button">Start Session</button>
-        <div id="status">Idle. Start session, then hold trigger or grip to buzz.</div>
-      </div>
-
-      <div id="bottomText">Trigger/Grip: buzz • Stick Up/Down: intensity • A/X: pattern</div>
+      <button id="toggle" type="button">Start Session</button>
+      <div id="status">Idle. Start session, then hold trigger or grip to buzz.</div>
     </div>
+
+    <div id="bottomText">Hold trigger or grip to buzz. Release to stop.</div>
   </div>
 
   <script>
-    const STORAGE_KEY = "quest_haptics_config_v2";
-    const DEFAULTS = {
-      xrMode: "ar",
-      environment: "none",
-      hand: "both",
-      triggerMode: "hold",
-      intensity: 1,
-      speed: 1.0,
-      pattern: "steady",
-      autoSave: true
-    };
-
-    const ENV_COLORS = {
-      none: [0.02, 0.02, 0.03, 1.0],
-      cinema: [0.04, 0.03, 0.06, 1.0],
-      midnight: [0.03, 0.06, 0.12, 1.0],
-      warm: [0.11, 0.06, 0.05, 1.0]
-    };
-
+    // ------------------------------------------------------------------
+    // Elements
+    // ------------------------------------------------------------------
     const overlayRoot = document.getElementById("overlayRoot");
-    const videoStage = document.getElementById("videoStage");
-    const videoPlayer = document.getElementById("videoPlayer");
-    const videoFileEl = document.getElementById("videoFile");
-    const videoNameEl = document.getElementById("videoName");
-    const clearVideoBtn = document.getElementById("clearVideoBtn");
     const menuToggleBtn = document.getElementById("menuToggle");
     const menuPanel = document.getElementById("menuPanel");
-    const xrModeEl = document.getElementById("xrMode");
-    const environmentEl = document.getElementById("environment");
     const handEl = document.getElementById("hand");
     const triggerModeEl = document.getElementById("triggerMode");
     const intensityEl = document.getElementById("intensity");
     const intensityValEl = document.getElementById("intensityVal");
-    const speedEl = document.getElementById("speed");
-    const speedValEl = document.getElementById("speedVal");
     const patternEl = document.getElementById("pattern");
-    const autoSaveEl = document.getElementById("autoSave");
-    const resetBtn = document.getElementById("resetBtn");
     const toggleBtn = document.getElementById("toggle");
     const statusEl = document.getElementById("status");
     const bottomTextEl = document.getElementById("bottomText");
 
-        let session = null;
-    let glContext = null;
-    let refSpace = null;
-    let rafId = null;
-    let lastTick = 0;
-    let phase = 0;
-    let lastTriggerSlot = -1;
-    let latched = false;
-    let activeVideoUrl = null;
-    const prevPressed = { left: false, right: false, none: false };
-    const prevPrimary = { left: false, right: false, none: false };
-    const prevStickDir = { left: 0, right: 0, none: 0 };
+    // ------------------------------------------------------------------
+    // Haptics settings
+    // ------------------------------------------------------------------
+    // We sample the active pattern every UPDATE_MS and send a short pulse.
+    // Each pulse lasts a little longer than the update interval so there are
+    // no gaps, and a new pulse simply replaces the previous one. Because every
+    // pulse is short, releasing the button stops the buzz almost instantly.
+    const UPDATE_MS = 25;
+    const PULSE_MS = 45;
+    const MIN_AMPLITUDE = 0.02;
 
-    function paintBackdrop() {
-      if (!glContext) return;
-      const baseLayer = session?.renderState?.baseLayer;
-      if (baseLayer) {
-        glContext.bindFramebuffer(glContext.FRAMEBUFFER, baseLayer.framebuffer);
-      }
-      const isAr = session ? session.environmentBlendMode !== "opaque" : xrModeEl.value === "ar";
-      if (isAr && environmentEl.value === "none") {
-        glContext.clearColor(0, 0, 0, 0);
-      } else {
-        const c = ENV_COLORS[environmentEl.value] || ENV_COLORS.none;
-        glContext.clearColor(c[0], c[1], c[2], isAr ? 0.35 : c[3]);
-      }
-      glContext.clear(glContext.COLOR_BUFFER_BIT | glContext.DEPTH_BUFFER_BIT);
+    // ------------------------------------------------------------------
+    // Patterns: each is a function of time (ms since the buzz started)
+    // that returns an amplitude from 0 to 1. Intensity slider scales it.
+    // ------------------------------------------------------------------
+    const mod = (a, n) => ((a % n) + n) % n;
+    // `level` for the first `dur` ms of every `period`, otherwise 0.
+    const burst = (t, period, dur, level) => (mod(t, period) < dur ? level : 0);
+
+    const PATTERNS = {
+      steady: () => 1,
+
+      pulse: (t) => burst(t, 600, 300, 1),
+
+      wave: (t) => 0.2 + 0.8 * (0.5 - 0.5 * Math.cos((t / 1600) * Math.PI * 2)),
+
+      double: (t) => Math.max(burst(t, 800, 110, 1), burst(t - 200, 800, 110, 1)),
+
+      build: (t) => {
+        const p = t % 4500;
+        if (p < 3600) return 0.15 + 0.85 * Math.pow(p / 3600, 1.8);
+        if (p < 4000) return 0.6 * (1 - (p - 3600) / 400);
+        return 0;
+      },
+
+      flutter: (t) => (Math.floor(t / 50) % 2 === 0 ? 0.95 : 0.35),
+
+      surge: (t) => {
+        const p = t % 4000;
+        return p < 2600 ? 0.2 + 0.8 * Math.sin((p / 2600) * Math.PI) : 0;
+      },
+
+      escalate: (t) => {
+        const p = t % 6000;
+        if (p < 2000) return burst(p, 500, 160, 0.65);
+        if (p < 4000) return burst(p - 2000, 300, 130, 0.85);
+        if (p < 5400) return burst(p - 4000, 150, 95, 1);
+        return 0;
+      },
+
+      heartbeat: (t) => Math.max(burst(t, 1100, 95, 0.55), burst(t - 200, 1100, 130, 1))
+    };
+
+    // ------------------------------------------------------------------
+    // State
+    // ------------------------------------------------------------------
+    let session = null;
+    let gl = null;
+    let xrMode = null;          // "immersive-ar" or "immersive-vr", detected on load
+    let latched = false;        // toggle-mode on/off
+    let buzzing = false;
+    let buzzStart = 0;
+    let lastSend = 0;
+    let lastStatus = "";
+    const wasPressed = new WeakMap(); // inputSource -> last pressed state (edge detection)
+
+    // ------------------------------------------------------------------
+    // UI helpers
+    // ------------------------------------------------------------------
+    function setStatus(text) {
+      if (text === lastStatus) return;
+      lastStatus = text;
+      statusEl.textContent = text;
     }
 
-    function triggerActuator(gp, strength, durationMs) {
-      if (!gp || strength <= 0) return;
-      const mag = Math.min(1, Math.max(0, strength));
-      const dur = Math.max(20, Math.round(durationMs));
+    function idleStatus() {
+      return triggerModeEl.value === "toggle"
+        ? "Paused — press trigger or grip to start."
+        : "Ready — hold trigger or grip to buzz.";
+    }
 
-      const xrAct = gp.hapticActuators?.[0];
-      if (xrAct && typeof xrAct.pulse === "function") {
-        try {
-          const res = xrAct.pulse(mag, dur);
-          if (res && typeof res.catch === "function") res.catch(() => {});
-          return;
-        } catch {}
+    function updateHint() {
+      bottomTextEl.textContent =
+        triggerModeEl.value === "toggle"
+          ? "Press trigger or grip once to toggle buzz on/off."
+          : "Hold trigger or grip to buzz. Release to stop.";
+    }
+
+    menuToggleBtn.addEventListener("click", () => {
+      const isHidden = menuPanel.classList.toggle("hidden");
+      menuToggleBtn.textContent = isHidden ? "Show Menu" : "Hide Menu";
+      menuToggleBtn.setAttribute("aria-expanded", String(!isHidden));
+    });
+
+    triggerModeEl.addEventListener("change", () => {
+      latched = false;
+      updateHint();
+    });
+
+    patternEl.addEventListener("change", () => {
+      buzzStart = performance.now(); // restart the new pattern from its beginning
+    });
+
+    intensityEl.addEventListener("input", () => {
+      intensityValEl.textContent = `${Math.round(Number(intensityEl.value) * 100)}%`;
+    });
+
+    // ------------------------------------------------------------------
+    // Controller input + haptics
+    // ------------------------------------------------------------------
+    function selectedSources() {
+      if (!session) return [];
+      const target = handEl.value;
+      const out = [];
+      for (const source of session.inputSources) {
+        if (!source.gamepad) continue; // hand tracking has no gamepad
+        if (target !== "both" && source.handedness !== target) continue;
+        out.push(source);
+      }
+      return out;
+    }
+
+    // Reads trigger (button 0) and grip/squeeze (button 1) from the
+    // xr-standard gamepad mapping. Must be called from the XR frame loop,
+    // which is when the browser refreshes gamepad state.
+    function readInput(sources) {
+      const isToggle = triggerModeEl.value === "toggle";
+      let anyHeld = false;
+
+      for (const source of sources) {
+        const b = source.gamepad.buttons;
+        const pressed = Boolean(b[0]?.pressed || b[1]?.pressed);
+
+        if (isToggle && pressed && !wasPressed.get(source)) {
+          latched = !latched; // rising edge
+        }
+        wasPressed.set(source, pressed);
+        if (pressed) anyHeld = true;
       }
 
-      const rumbleAct = gp.vibrationActuator;
-      if (rumbleAct && typeof rumbleAct.playEffect === "function") {
-        rumbleAct.playEffect("dual-rumble", {
+      return isToggle ? latched : anyHeld;
+    }
+
+    function vibrate(gamepad, amplitude) {
+      // Quest Browser exposes haptics on the XR gamepad as hapticActuators[0].pulse(value, ms).
+      const actuator = gamepad.hapticActuators && gamepad.hapticActuators[0];
+      if (actuator && typeof actuator.pulse === "function") {
+        Promise.resolve(actuator.pulse(amplitude, PULSE_MS)).catch(() => {});
+        return;
+      }
+      // Fallback for browsers that only implement the newer Gamepad vibrationActuator API.
+      const va = gamepad.vibrationActuator;
+      if (va && typeof va.playEffect === "function") {
+        va.playEffect("dual-rumble", {
           startDelay: 0,
-          duration: dur,
-          weakMagnitude: mag,
-          strongMagnitude: mag
+          duration: PULSE_MS,
+          weakMagnitude: amplitude,
+          strongMagnitude: amplitude
         }).catch(() => {});
       }
     }
 
-
-    function pulseSelected(strength, durationMs) {
-      if (!session || strength <= 0) return;
-      const target = handEl.value;
-      for (const source of session.inputSources) {
-        if (target !== "both" && source.handedness !== target) continue;
-        triggerActuator(source.gamepad, strength, durationMs);
-      }
-    }
-
-    function onXrFrame(now, frame) {
+    // ------------------------------------------------------------------
+    // XR frame loop (drives input polling, haptics, and keeps the session alive)
+    // ------------------------------------------------------------------
+    function onXRFrame(now) {
       if (!session) return;
-      rafId = session.requestAnimationFrame(onXrFrame);
+      session.requestAnimationFrame(onXRFrame);
 
-      if (refSpace) {
-        frame.getViewerPose(refSpace);
+      // Clear the layer so we never show garbage (transparent in passthrough, dark in VR).
+      const layer = session.renderState.baseLayer;
+      if (gl && layer) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       }
-      paintBackdrop();
 
-      if (now - lastTick < 50) return;
-      lastTick = now;
+      const sources = selectedSources();
+      const nowBuzzing = readInput(sources);
 
-      if (!processControllerInputs()) {
-        phase = 0;
-        lastTriggerSlot = -1;
-        statusEl.textContent =
-          triggerModeEl.value === "toggle"
-            ? "Paused — press trigger or grip to start."
-            : "Ready — hold trigger or grip to buzz.";
+      if (nowBuzzing !== buzzing) {
+        buzzing = nowBuzzing;
+        if (buzzing) {
+          buzzStart = now;
+          lastSend = 0;
+        }
+      }
+
+      if (!buzzing) {
+        setStatus(sources.length ? idleStatus() : "No controllers detected — pick them up (hand tracking has no haptics).");
         return;
       }
 
-      statusEl.textContent =
+      setStatus(
         triggerModeEl.value === "toggle"
           ? "Buzzing (press trigger or grip to pause)."
-          : "Buzzing (release trigger/grip to stop).";
+          : "Buzzing (release trigger/grip to stop)."
+      );
 
-      runPatternStep(Number(intensityEl.value), patternEl.value, phase);
-      phase += Number(speedEl.value);
+      if (now - lastSend < UPDATE_MS) return;
+      lastSend = now;
+
+      const pattern = PATTERNS[patternEl.value] || PATTERNS.steady;
+      const amplitude = Math.min(1, Math.max(0, pattern(now - buzzStart) * Number(intensityEl.value)));
+      if (amplitude < MIN_AMPLITUDE) return; // rest in the pattern; the last pulse ends on its own
+
+      for (const source of sources) vibrate(source.gamepad, amplitude);
     }
 
-    function stopLoop() {
-      if (session && rafId !== null) {
-        session.cancelAnimationFrame(rafId);
+    // ------------------------------------------------------------------
+    // Session management
+    // ------------------------------------------------------------------
+    async function detectMode() {
+      if (!navigator.xr) return null;
+      for (const mode of ["immersive-ar", "immersive-vr"]) {
+        try {
+          if (await navigator.xr.isSessionSupported(mode)) return mode;
+        } catch {}
       }
-      rafId = null;
-      lastTick = 0;
-      phase = 0;
-      lastTriggerSlot = -1;
+      return null;
+    }
+
+    const modeReady = detectMode().then((mode) => {
+      xrMode = mode;
+      if (!mode) {
+        setStatus(
+          navigator.xr
+            ? "WebXR sessions aren't supported here. Open this page in Quest Browser."
+            : "WebXR not available. Open over HTTPS or localhost in Quest Browser."
+        );
+      }
+      return mode;
+    });
+
+    function cleanupSession() {
+      session = null;
+      gl = null;
+      buzzing = false;
       latched = false;
-      for (const k of ["left", "right", "none"]) {
-        prevPressed[k] = false;
-        prevPrimary[k] = false;
-        prevStickDir[k] = 0;
-      }
-    }
-
-    async function openXrSession() {
-      const mode = xrModeEl.value === "vr" ? "immersive-vr" : "immersive-ar";
-      const supported = await navigator.xr.isSessionSupported(mode);
-      if (!supported) {
-        throw new Error(`${mode} is not supported in this browser.`);
-      }
-
-      const opts = {
-        optionalFeatures: mode === "immersive-ar" ? ["local", "dom-overlay"] : ["local"],
-        ...(mode === "immersive-ar" ? { domOverlay: { root: overlayRoot } } : {})
-      };
-      return await navigator.xr.requestSession(mode, opts);
+      lastSend = 0;
+      toggleBtn.textContent = "Start Session";
+      toggleBtn.classList.remove("active");
     }
 
     toggleBtn.addEventListener("click", async () => {
       if (session) {
-        stopLoop();
-        await session.end();
-        session = null;
-        return;
+        try { await session.end(); } catch {}
+        return; // the "end" listener does the cleanup
       }
 
-      if (!navigator.xr) {
-        statusEl.textContent = "WebXR not available. Open over HTTPS or localhost in Quest Browser.";
-        return;
-      }
+      if (!xrMode) await modeReady;
+      if (!xrMode) return; // status already explains why
 
       try {
-        session = await openXrSession();
-        session.addEventListener("end", () => {
-          stopLoop();
-          session = null;
-          glContext = null;
-          refSpace = null;
-          toggleBtn.textContent = "Start Session";
-          toggleBtn.classList.remove("active");
-          statusEl.textContent = "Stopped.";
+        const newSession = await navigator.xr.requestSession(xrMode, {
+          optionalFeatures: ["dom-overlay"],
+          domOverlay: { root: overlayRoot }
         });
 
-        glContext = document.createElement("canvas").getContext("webgl", {
-          xrCompatible: true,
-          alpha: true,
-          antialias: false
+        newSession.addEventListener("end", () => {
+          cleanupSession();
+          setStatus("Stopped.");
         });
-        await session.updateRenderState({
-          baseLayer: new XRWebGLLayer(session, glContext, { alpha: true })
-        });
-        refSpace = await session.requestReferenceSpace("local");
 
-        const hasOverlay = session.enabledFeatures?.has("dom-overlay");
+        // A (blank) base layer is required for the session to render frames.
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("webgl", { xrCompatible: true, alpha: true });
+        if (!context) throw new Error("WebGL unavailable");
+        const opaque = newSession.environmentBlendMode === "opaque";
+        if (opaque) context.clearColor(0.05, 0.05, 0.07, 1);
+        else context.clearColor(0, 0, 0, 0);
+
+        await newSession.updateRenderState({ baseLayer: new XRWebGLLayer(newSession, context) });
+
+        session = newSession;
+        gl = context;
+        latched = false;
+        buzzing = false;
         toggleBtn.textContent = "Stop Session";
         toggleBtn.classList.add("active");
-        statusEl.textContent = hasOverlay
-          ? "Passthrough active — hold or toggle trigger/grip to buzz."
-          : "Session active (DOM overlay unavailable in this mode).";
-
-        rafId = session.requestAnimationFrame(onXrFrame);
+        setStatus(idleStatus());
+        session.requestAnimationFrame(onXRFrame);
       } catch (err) {
-        statusEl.textContent = `Could not start WebXR: ${err.message}`;
+        setStatus(`Could not start WebXR: ${err.message}`);
       }
     });
+
+    updateHint();
+  </script>
+</body>
+</html>
