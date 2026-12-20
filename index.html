@@ -337,9 +337,11 @@
     const statusEl = document.getElementById("status");
     const bottomTextEl = document.getElementById("bottomText");
 
-    let session = null;
+        let session = null;
     let glContext = null;
-    let timer = null;
+    let refSpace = null;
+    let rafId = null;
+    let lastTick = 0;
     let phase = 0;
     let lastTriggerSlot = -1;
     let latched = false;
@@ -348,301 +350,94 @@
     const prevPrimary = { left: false, right: false, none: false };
     const prevStickDir = { left: 0, right: 0, none: 0 };
 
-    function applyEnvironment() {
-      const env = environmentEl.value;
-      overlayRoot.classList.remove("env-cinema", "env-midnight", "env-warm");
-      if (env === "cinema") overlayRoot.classList.add("env-cinema");
-      if (env === "midnight") overlayRoot.classList.add("env-midnight");
-      if (env === "warm") overlayRoot.classList.add("env-warm");
-      paintBackdrop();
-    }
-
     function paintBackdrop() {
       if (!glContext) return;
+      const baseLayer = session?.renderState?.baseLayer;
+      if (baseLayer) {
+        glContext.bindFramebuffer(glContext.FRAMEBUFFER, baseLayer.framebuffer);
+      }
       const isAr = session ? session.environmentBlendMode !== "opaque" : xrModeEl.value === "ar";
       if (isAr && environmentEl.value === "none") {
         glContext.clearColor(0, 0, 0, 0);
       } else {
         const c = ENV_COLORS[environmentEl.value] || ENV_COLORS.none;
-        glContext.clearColor(c[0], c[1], c[2], c[3]);
+        glContext.clearColor(c[0], c[1], c[2], isAr ? 0.35 : c[3]);
       }
-      glContext.clear(glContext.COLOR_BUFFER_BIT);
+      glContext.clear(glContext.COLOR_BUFFER_BIT | glContext.DEPTH_BUFFER_BIT);
     }
 
-    function updateReadouts() {
-      intensityValEl.textContent = `${Math.round(Number(intensityEl.value) * 100)}%`;
-      speedValEl.textContent = `${Number(speedEl.value).toFixed(1)}x`;
-      const action =
-        triggerModeEl.value === "toggle"
-          ? "Trigger/Grip: toggle buzz"
-          : "Trigger/Grip: hold to buzz";
-      bottomTextEl.textContent = `${action} • Stick Up/Down: intensity • A/X: pattern`;
-    }
+    function triggerActuator(gp, strength, durationMs) {
+      if (!gp || strength <= 0) return;
+      const mag = Math.min(1, Math.max(0, strength));
+      const dur = Math.max(20, Math.round(durationMs));
 
-    function saveConfig() {
-      if (!autoSaveEl.checked) {
+      const xrAct = gp.hapticActuators?.[0];
+      if (xrAct && typeof xrAct.pulse === "function") {
         try {
-          localStorage.removeItem(STORAGE_KEY);
-        } catch {}
-        return;
-      }
-      const data = {
-        xrMode: xrModeEl.value,
-        environment: environmentEl.value,
-        hand: handEl.value,
-        triggerMode: triggerModeEl.value,
-        intensity: Number(intensityEl.value),
-        speed: Number(speedEl.value),
-        pattern: patternEl.value,
-        autoSave: true
-      };
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch {}
-    }
-
-    function applyConfig(cfg) {
-      xrModeEl.value = cfg.xrMode ?? DEFAULTS.xrMode;
-      environmentEl.value = cfg.environment ?? DEFAULTS.environment;
-      handEl.value = cfg.hand ?? DEFAULTS.hand;
-      triggerModeEl.value = cfg.triggerMode ?? DEFAULTS.triggerMode;
-      intensityEl.value = String(cfg.intensity ?? DEFAULTS.intensity);
-      speedEl.value = String(cfg.speed ?? DEFAULTS.speed);
-      patternEl.value = cfg.pattern ?? DEFAULTS.pattern;
-      autoSaveEl.checked = cfg.autoSave ?? DEFAULTS.autoSave;
-      applyEnvironment();
-      updateReadouts();
-    }
-
-    function loadConfig() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          applyConfig(DEFAULTS);
+          const res = xrAct.pulse(mag, dur);
+          if (res && typeof res.catch === "function") res.catch(() => {});
           return;
-        }
-        applyConfig({ ...DEFAULTS, ...JSON.parse(raw) });
-      } catch {
-        applyConfig(DEFAULTS);
+        } catch {}
+      }
+
+      const rumbleAct = gp.vibrationActuator;
+      if (rumbleAct && typeof rumbleAct.playEffect === "function") {
+        rumbleAct.playEffect("dual-rumble", {
+          startDelay: 0,
+          duration: dur,
+          weakMagnitude: mag,
+          strongMagnitude: mag
+        }).catch(() => {});
       }
     }
 
-    loadConfig();
-
-    videoFileEl.addEventListener("change", () => {
-      const file = videoFileEl.files?.[0];
-      if (!file) return;
-      if (activeVideoUrl) URL.revokeObjectURL(activeVideoUrl);
-      activeVideoUrl = URL.createObjectURL(file);
-      videoPlayer.src = activeVideoUrl;
-      videoNameEl.textContent = file.name;
-      videoStage.classList.remove("hidden");
-      if (environmentEl.value === "none" && xrModeEl.value === "vr") {
-        environmentEl.value = "cinema";
-        applyEnvironment();
-        saveConfig();
-      }
-      videoPlayer.play().catch(() => {});
-    });
-
-    clearVideoBtn.addEventListener("click", () => {
-      videoPlayer.pause();
-      videoPlayer.removeAttribute("src");
-      videoPlayer.load();
-      if (activeVideoUrl) {
-        URL.revokeObjectURL(activeVideoUrl);
-        activeVideoUrl = null;
-      }
-      videoFileEl.value = "";
-      videoNameEl.textContent = "No video selected";
-      videoStage.classList.add("hidden");
-    });
-
-    menuToggleBtn.addEventListener("click", () => {
-      const isHidden = menuPanel.classList.toggle("hidden");
-      menuToggleBtn.textContent = isHidden ? "Show Menu" : "Hide Menu";
-      menuToggleBtn.setAttribute("aria-expanded", String(!isHidden));
-    });
-
-    xrModeEl.addEventListener("change", () => {
-      saveConfig();
-      if (session) {
-        statusEl.textContent = "Stop and restart session to switch Passthrough / Normal VR.";
-      }
-    });
-
-    environmentEl.addEventListener("change", () => {
-      applyEnvironment();
-      saveConfig();
-    });
-
-    handEl.addEventListener("change", saveConfig);
-
-    triggerModeEl.addEventListener("change", () => {
-      latched = false;
-      phase = 0;
-      lastTriggerSlot = -1;
-      updateReadouts();
-      saveConfig();
-    });
-
-    intensityEl.addEventListener("input", () => {
-      updateReadouts();
-      saveConfig();
-    });
-
-    speedEl.addEventListener("input", () => {
-      updateReadouts();
-      saveConfig();
-    });
-
-    patternEl.addEventListener("change", () => {
-      phase = 0;
-      lastTriggerSlot = -1;
-      saveConfig();
-    });
-
-    autoSaveEl.addEventListener("change", saveConfig);
-
-    resetBtn.addEventListener("click", () => {
-      phase = 0;
-      lastTriggerSlot = -1;
-      applyConfig(DEFAULTS);
-      saveConfig();
-      statusEl.textContent = "Settings reset to defaults.";
-    });
-
-    function cyclePattern() {
-      const nextIndex = (patternEl.selectedIndex + 1) % patternEl.options.length;
-      patternEl.selectedIndex = nextIndex;
-      phase = 0;
-      lastTriggerSlot = -1;
-      saveConfig();
-      statusEl.textContent = `Pattern: ${patternEl.options[nextIndex].text}`;
-    }
-
-    function adjustIntensity(delta) {
-      const next = Math.min(1, Math.max(0, Math.round((Number(intensityEl.value) + delta) * 20) / 20));
-      intensityEl.value = String(next);
-      updateReadouts();
-      saveConfig();
-      statusEl.textContent = `Intensity: ${Math.round(next * 100)}%`;
-    }
-
-    function processControllerInputs() {
-      if (!session) return false;
-      const target = handEl.value;
-      const isToggleMode = triggerModeEl.value === "toggle";
-      let anyHeld = false;
-
-      for (const source of session.inputSources) {
-        const gp = source.gamepad;
-        if (!gp) continue;
-        const key = source.handedness || "none";
-
-        const axisY = gp.axes?.length >= 4 ? gp.axes[3] : (gp.axes?.[1] ?? 0);
-        const dir = axisY < -0.6 ? 1 : (axisY > 0.6 ? -1 : 0);
-        if (dir !== 0 && prevStickDir[key] === 0) {
-          adjustIntensity(dir * 0.05);
-        }
-        prevStickDir[key] = dir;
-
-        const primaryPressed = Boolean(gp.buttons?.[4]?.pressed);
-        if (primaryPressed && !prevPrimary[key]) {
-          cyclePattern();
-        }
-        prevPrimary[key] = primaryPressed;
-
-        if (target !== "both" && source.handedness !== target) continue;
-
-        const pressed = Boolean(gp.buttons?.[0]?.pressed || gp.buttons?.[1]?.pressed);
-        if (isToggleMode && pressed && !prevPressed[key]) {
-          latched = !latched;
-          phase = 0;
-          lastTriggerSlot = -1;
-        }
-        prevPressed[key] = pressed;
-        if (pressed) anyHeld = true;
-      }
-
-      return isToggleMode ? latched : anyHeld;
-    }
 
     function pulseSelected(strength, durationMs) {
       if (!session || strength <= 0) return;
       const target = handEl.value;
       for (const source of session.inputSources) {
         if (target !== "both" && source.handedness !== target) continue;
-        const actuator = source.gamepad?.hapticActuators?.[0];
-        if (actuator) actuator.pulse(Math.min(1, Math.max(0, strength)), durationMs);
+        triggerActuator(source.gamepad, strength, durationMs);
       }
     }
 
-    function fireSlot(slot, strength, durationMs) {
-      if (slot !== lastTriggerSlot) {
-        lastTriggerSlot = slot;
-        pulseSelected(strength, durationMs);
-      }
-    }
+    function onXrFrame(now, frame) {
+      if (!session) return;
+      rafId = session.requestAnimationFrame(onXrFrame);
 
-    function runPatternStep(base, mode, t) {
-      const spd = Number(speedEl.value);
-      const durScale = Math.max(0.5, Math.min(1.8, 1 / spd));
-
-      if (mode === "steady") {
-        fireSlot(Math.floor(t / 2), base, Math.round(140 * durScale));
-      } else if (mode === "pulse") {
-        const pos = t % 12;
-        if (pos < 6) pulseSelected(base, 90);
-      } else if (mode === "wave") {
-        const wave = 0.2 + 0.8 * (0.5 - 0.5 * Math.cos((t / 32) * Math.PI * 2));
-        pulseSelected(base * wave, 90);
-      } else if (mode === "double") {
-        const cycle = Math.floor(t / 16);
-        const beat = Math.floor(t % 16);
-        if (beat === 0) fireSlot(cycle * 2, base, 110);
-        if (beat === 4) fireSlot(cycle * 2 + 1, base, 110);
-      } else if (mode === "build") {
-        const pos = t % 90;
-        if (pos < 72) {
-          const progress = pos / 72;
-          const level = 0.15 + 0.85 * Math.pow(progress, 1.8);
-          pulseSelected(base * level, 85);
-        } else if (pos < 80) {
-          const fall = 1 - (pos - 72) / 8;
-          pulseSelected(base * fall * 0.6, 75);
-        }
-      } else if (mode === "flutter") {
-        const slot = Math.floor(t);
-        const level = slot % 2 === 0 ? 0.95 : 0.35;
-        fireSlot(slot, base * level, Math.max(40, Math.round(55 * durScale)));
-      } else if (mode === "surge") {
-        const pos = t % 80;
-        if (pos < 52) {
-          const swell = Math.sin((pos / 52) * Math.PI);
-          pulseSelected(base * (0.2 + 0.8 * swell), 85);
-        }
-      } else if (mode === "escalate") {
-        const cycle = Math.floor(t / 120);
-        const pos = Math.floor(t % 120);
-        if (pos < 40) {
-          if (pos % 10 === 0) fireSlot(cycle * 100 + pos, base * 0.65, Math.round(160 * durScale));
-        } else if (pos < 80) {
-          if (pos % 6 === 0) fireSlot(cycle * 100 + pos, base * 0.85, Math.round(130 * durScale));
-        } else if (pos < 108) {
-          if (pos % 3 === 0) fireSlot(cycle * 100 + pos, base, Math.round(95 * durScale));
-        }
-      } else if (mode === "heartbeat") {
-        const cycle = Math.floor(t / 22);
-        const beat = Math.floor(t % 22);
-        if (beat === 0) fireSlot(cycle * 2, base * 0.55, 95);
-        if (beat === 4) fireSlot(cycle * 2 + 1, base, 130);
+      if (refSpace) {
+        frame.getViewerPose(refSpace);
       }
+      paintBackdrop();
+
+      if (now - lastTick < 50) return;
+      lastTick = now;
+
+      if (!processControllerInputs()) {
+        phase = 0;
+        lastTriggerSlot = -1;
+        statusEl.textContent =
+          triggerModeEl.value === "toggle"
+            ? "Paused — press trigger or grip to start."
+            : "Ready — hold trigger or grip to buzz.";
+        return;
+      }
+
+      statusEl.textContent =
+        triggerModeEl.value === "toggle"
+          ? "Buzzing (press trigger or grip to pause)."
+          : "Buzzing (release trigger/grip to stop).";
+
+      runPatternStep(Number(intensityEl.value), patternEl.value, phase);
+      phase += Number(speedEl.value);
     }
 
     function stopLoop() {
-      clearInterval(timer);
-      timer = null;
+      if (session && rafId !== null) {
+        session.cancelAnimationFrame(rafId);
+      }
+      rafId = null;
+      lastTick = 0;
       phase = 0;
       lastTriggerSlot = -1;
       latched = false;
@@ -653,44 +448,18 @@
       }
     }
 
-    function startLoop() {
-      stopLoop();
-      timer = setInterval(() => {
-        if (!processControllerInputs()) {
-          phase = 0;
-          lastTriggerSlot = -1;
-          statusEl.textContent =
-            triggerModeEl.value === "toggle"
-              ? "Paused — press trigger or grip to start."
-              : "Ready — hold trigger or grip to buzz.";
-          return;
-        }
-
-        statusEl.textContent =
-          triggerModeEl.value === "toggle"
-            ? "Buzzing (press trigger or grip to pause)."
-            : "Buzzing (release trigger/grip to stop).";
-
-        runPatternStep(Number(intensityEl.value), patternEl.value, phase);
-        phase += Number(speedEl.value);
-      }, 50);
-    }
-
     async function openXrSession() {
-      const overlayOpts = {
-        optionalFeatures: ["dom-overlay"],
-        domOverlay: { root: overlayRoot }
+      const mode = xrModeEl.value === "vr" ? "immersive-vr" : "immersive-ar";
+      const supported = await navigator.xr.isSessionSupported(mode);
+      if (!supported) {
+        throw new Error(`${mode} is not supported in this browser.`);
+      }
+
+      const opts = {
+        optionalFeatures: mode === "immersive-ar" ? ["local", "dom-overlay"] : ["local"],
+        ...(mode === "immersive-ar" ? { domOverlay: { root: overlayRoot } } : {})
       };
-
-      if (xrModeEl.value === "vr") {
-        return await navigator.xr.requestSession("immersive-vr", overlayOpts);
-      }
-
-      try {
-        return await navigator.xr.requestSession("immersive-ar", overlayOpts);
-      } catch {
-        return await navigator.xr.requestSession("immersive-vr", overlayOpts);
-      }
+      return await navigator.xr.requestSession(mode, opts);
     }
 
     toggleBtn.addEventListener("click", async () => {
@@ -712,26 +481,31 @@
           stopLoop();
           session = null;
           glContext = null;
+          refSpace = null;
           toggleBtn.textContent = "Start Session";
           toggleBtn.classList.remove("active");
           statusEl.textContent = "Stopped.";
         });
 
-        glContext = document.createElement("canvas").getContext("webgl", { xrCompatible: true, alpha: true });
-        paintBackdrop();
-        await session.updateRenderState({ baseLayer: new XRWebGLLayer(session, glContext) });
+        glContext = document.createElement("canvas").getContext("webgl", {
+          xrCompatible: true,
+          alpha: true,
+          antialias: false
+        });
+        await session.updateRenderState({
+          baseLayer: new XRWebGLLayer(session, glContext, { alpha: true })
+        });
+        refSpace = await session.requestReferenceSpace("local");
 
+        const hasOverlay = session.enabledFeatures?.has("dom-overlay");
         toggleBtn.textContent = "Stop Session";
         toggleBtn.classList.add("active");
-        statusEl.textContent =
-          triggerModeEl.value === "toggle"
-            ? "Paused — press trigger or grip to start."
-            : "Ready — hold trigger or grip to buzz.";
-        startLoop();
+        statusEl.textContent = hasOverlay
+          ? "Passthrough active — hold or toggle trigger/grip to buzz."
+          : "Session active (DOM overlay unavailable in this mode).";
+
+        rafId = session.requestAnimationFrame(onXrFrame);
       } catch (err) {
         statusEl.textContent = `Could not start WebXR: ${err.message}`;
       }
     });
-  </script>
-</body>
-</html>
